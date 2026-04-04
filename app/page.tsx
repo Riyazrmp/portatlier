@@ -5,38 +5,56 @@ import StatsRow from '@/components/home/StatsRow'
 
 export default function HomePage() {
   return (
-    <div style={{ minHeight: 'calc(100vh - 52px)' }}>
-      <div style={{ padding: '40px 24px 28px' }}>
-        <div style={{ fontSize: '11px', color: '#B5631A', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>
+    <div className="min-h-screen">
+      {/* Hero */}
+      <div className="px-4 sm:px-6 pt-12 pb-8 max-w-3xl mx-auto">
+        <div
+          className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-6 text-[11px] font-medium tracking-wide uppercase"
+          style={{ background: '#FEF3E6', color: '#B5631A', border: '1px solid #F0C080' }}
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-[#B5631A] inline-block" />
           Delhi / NCR sourcing network
         </div>
-        <h1 style={{ fontSize: '26px', fontWeight: 500, color: 'var(--text-primary)', lineHeight: 1.25, marginBottom: '6px' }}>
-          Find the right manufacturer<br />for your clothing brand
+
+        <h1
+          className="text-[28px] sm:text-[34px] font-semibold leading-tight mb-3"
+          style={{ color: 'var(--text-primary)', letterSpacing: '-0.5px' }}
+        >
+          Find the right manufacturer<br className="hidden sm:block" /> for your clothing brand
         </h1>
-        <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '24px' }}>
-          Describe what you want to make — we&apos;ll find the right fit
+        <p className="text-[15px] mb-8" style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+          Describe what you want to make — we&apos;ll match you with verified manufacturers in Delhi/NCR.
         </p>
+
         <SearchBox />
       </div>
 
-      <div style={{ textAlign: 'center', fontSize: '12px', color: 'var(--text-tertiary)', margin: '14px 0', position: 'relative' }}>
-        <span style={{ background: 'var(--bg-tertiary)', padding: '0 12px', position: 'relative', zIndex: 1 }}>
-          or filter manually
-        </span>
-        <div style={{ position: 'absolute', top: '50%', left: '24px', right: '24px', height: '0.5px', background: 'var(--border-tertiary)', zIndex: 0 }} />
+      {/* Divider */}
+      <div className="px-4 sm:px-6 max-w-3xl mx-auto">
+        <div className="flex items-center gap-3 my-2">
+          <div className="flex-1 h-px" style={{ background: 'var(--border-tertiary)' }} />
+          <span className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>or browse by category</span>
+          <div className="flex-1 h-px" style={{ background: 'var(--border-tertiary)' }} />
+        </div>
       </div>
 
-      <FilterChips />
+      {/* Filter chips */}
+      <div className="max-w-3xl mx-auto">
+        <FilterChips />
+      </div>
 
-      <Suspense fallback={
-        <div className="grid grid-cols-3 gap-[10px] px-6 pb-7">
-          {[1, 2, 3].map(i => (
-            <div key={i} style={{ background: 'var(--bg-secondary)', borderRadius: '8px', padding: '14px', height: '64px' }} />
-          ))}
-        </div>
-      }>
-        <StatsRow />
-      </Suspense>
+      {/* Stats */}
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 pb-12">
+        <Suspense fallback={
+          <div className="grid grid-cols-3 gap-3">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="h-[72px] rounded-xl animate-pulse" style={{ background: 'var(--bg-secondary)' }} />
+            ))}
+          </div>
+        }>
+          <StatsRow />
+        </Suspense>
+      </div>
     </div>
   )
 }

@@ -8,6 +8,7 @@ export interface Manufacturer {
   description: string | null
   certifications: string[]
   photos: string[]
+  video_url?: string
   created_at: string
   capabilities?: ManufacturerCapability[]
 }
@@ -27,6 +28,7 @@ export interface ManufacturerCapability {
   price_min: number | null
   price_max: number | null
   price_currency: string
+  photos?: string[]
 }
 
 export interface FabricSupplier {

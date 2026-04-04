@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getManufacturerById } from '@/lib/manufacturers'
 import ProfileClient from '@/components/profile/ProfileClient'
+import CatalogueSection from '@/components/profile/CatalogueSection'
+import FactoryTour from '@/components/profile/FactoryTour'
 import type { ManufacturerCapability } from '@/lib/types'
 
 interface PageProps {
@@ -26,42 +28,64 @@ export default async function ManufacturerProfilePage({ params, searchParams }: 
     : '—'
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 52px)' }}>
+    <div className="min-h-screen">
       {/* Back bar */}
-      <Link
-        href="/results"
-        style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-secondary)', padding: '16px 24px', background: 'var(--bg-primary)', borderBottom: '0.5px solid var(--border-tertiary)', textDecoration: 'none' }}
-      >
-        ← Back to results
-      </Link>
+      <div style={{ background: 'var(--bg-primary)', borderBottom: '1px solid var(--border-tertiary)' }}>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-3">
+          <Link
+            href="/results"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium"
+            style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d="M19 12H5M12 5l-7 7 7 7"/>
+            </svg>
+            Back to results
+          </Link>
+        </div>
+      </div>
 
-      <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '680px', margin: '0 auto' }}>
-        {/* Header card */}
-        <div style={{ background: 'var(--bg-primary)', border: '0.5px solid var(--border-tertiary)', borderRadius: '12px', padding: '18px' }}>
-          <div className="flex items-start justify-between mb-3">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-4 pb-24">
+        {/* Header */}
+        <div
+          className="rounded-2xl p-5 sm:p-6"
+          style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-tertiary)' }}
+        >
+          <div className="flex items-start justify-between gap-3 mb-4">
             <div>
-              <div style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)' }}>{mfr.name}</div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                {mfr.location}{mfr.established_year ? ` — Est. ${mfr.established_year}` : ''}
+              <h1 className="text-[20px] sm:text-[22px] font-semibold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>
+                {mfr.name}
+              </h1>
+              <div className="flex items-center gap-1.5 mt-1">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--text-tertiary)' }}>
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>
+                  {mfr.location}{mfr.established_year ? ` · Est. ${mfr.established_year}` : ''}
+                </span>
               </div>
             </div>
             {mfr.verified && (
-              <span style={{ fontSize: '11px', background: '#EAF3DE', color: '#3B6D11', borderRadius: '20px', padding: '4px 10px', whiteSpace: 'nowrap' }}>
-                Verified
+              <span className="flex-shrink-0 text-[11px] font-medium rounded-full px-3 py-1" style={{ background: '#EAF3DE', color: '#3B6D11' }}>
+                ✓ Verified
               </span>
             )}
           </div>
 
           {mfr.description && (
-            <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '14px' }}>
+            <p className="text-[14px] leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
               {mfr.description}
-            </div>
+            </p>
           )}
 
           {mfr.certifications.length > 0 && (
             <div className="flex gap-2 flex-wrap mb-4">
               {mfr.certifications.map(cert => (
-                <span key={cert} style={{ fontSize: '11px', background: '#EAF3DE', color: '#3B6D11', border: '0.5px solid #B8D98A', borderRadius: '20px', padding: '2px 8px' }}>
+                <span
+                  key={cert}
+                  className="text-[11px] font-medium rounded-full px-2.5 py-1"
+                  style={{ background: '#EAF3DE', color: '#3B6D11', border: '1px solid #C8E6A8' }}
+                >
                   {cert}
                 </span>
               ))}
@@ -74,35 +98,61 @@ export default async function ManufacturerProfilePage({ params, searchParams }: 
               { num: leadTime, label: 'Lead time' },
               { num: yearsInBusiness ? `${yearsInBusiness} yrs` : '—', label: 'In business' },
             ].map(stat => (
-              <div key={stat.label} style={{ background: 'var(--bg-secondary)', borderRadius: '8px', padding: '10px', textAlign: 'center' }}>
-                <div style={{ fontSize: '16px', fontWeight: 500, color: 'var(--text-primary)' }}>{stat.num}</div>
-                <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', marginTop: '2px' }}>{stat.label}</div>
+              <div
+                key={stat.label}
+                className="rounded-xl p-3 text-center"
+                style={{ background: 'var(--bg-secondary)' }}
+              >
+                <div className="text-[18px] font-semibold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.5px' }}>
+                  {stat.num}
+                </div>
+                <div className="text-[10px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
 
+        {/* Factory tour */}
+        {mfr.video_url && <FactoryTour videoUrl={mfr.video_url} />}
+
         {/* Capabilities */}
         {mfr.capabilities && mfr.capabilities.length > 0 && (
-          <div style={{ background: 'var(--bg-primary)', border: '0.5px solid var(--border-tertiary)', borderRadius: '12px', padding: '16px' }}>
-            <div style={{ fontSize: '12px', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--text-tertiary)', marginBottom: '12px' }}>
+          <div
+            className="rounded-2xl p-5"
+            style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-tertiary)' }}
+          >
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--text-tertiary)' }}>
               Capabilities
-            </div>
-            <div className="grid grid-cols-2 gap-2">
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {mfr.capabilities.map((cap: ManufacturerCapability) => (
-                <div key={cap.id} style={{ background: 'var(--bg-secondary)', borderRadius: '8px', padding: '10px 12px' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-primary)', textTransform: 'capitalize' }}>
+                <div
+                  key={cap.id}
+                  className="rounded-xl p-3"
+                  style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-tertiary)' }}
+                >
+                  <div className="text-[13px] font-semibold capitalize mb-1" style={{ color: 'var(--text-primary)' }}>
                     {cap.garment_type}s
                   </div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                  <div className="text-[12px] capitalize" style={{ color: 'var(--text-secondary)' }}>
                     {[
                       cap.gsm_min && cap.gsm_max ? `GSM ${cap.gsm_min}–${cap.gsm_max}` : null,
                       cap.fabric_types.join(', '),
-                    ].filter(Boolean).join(', ')}
+                    ].filter(Boolean).join(' · ')}
                   </div>
                   {cap.finishes.length > 0 && (
-                    <div style={{ fontSize: '10px', color: 'var(--text-tertiary)', marginTop: '2px', textTransform: 'capitalize' }}>
+                    <div className="text-[11px] mt-1 capitalize" style={{ color: 'var(--text-tertiary)' }}>
                       {cap.finishes.join(', ')}
+                    </div>
+                  )}
+                  {cap.moq && (
+                    <div className="mt-2">
+                      <span
+                        className="text-[10px] font-medium rounded-full px-2 py-0.5"
+                        style={{ background: 'var(--bg-primary)', color: 'var(--text-secondary)', border: '1px solid var(--border-secondary)' }}
+                      >
+                        MOQ {cap.moq} pcs
+                      </span>
                     </div>
                   )}
                 </div>
@@ -111,42 +161,58 @@ export default async function ManufacturerProfilePage({ params, searchParams }: 
           </div>
         )}
 
+        {/* Catalogue */}
+        {mfr.capabilities && mfr.capabilities.length > 0 && (
+          <CatalogueSection capabilities={mfr.capabilities} />
+        )}
+
         {/* Pricing */}
         {mfr.capabilities && mfr.capabilities.some(c => c.price_min) && (
-          <div style={{ background: 'var(--bg-primary)', border: '0.5px solid var(--border-tertiary)', borderRadius: '12px', padding: '16px' }}>
-            <div style={{ fontSize: '12px', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--text-tertiary)', marginBottom: '12px' }}>
+          <div
+            className="rounded-2xl p-5"
+            style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-tertiary)' }}
+          >
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--text-tertiary)' }}>
               Pricing guide
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+            </h2>
+            <div>
               {mfr.capabilities.filter(c => c.price_min).map((cap, i, arr) => (
                 <div
                   key={cap.id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: '13px',
-                    padding: '6px 0',
-                    borderBottom: i < arr.length - 1 ? '0.5px solid var(--border-tertiary)' : 'none',
-                  }}
+                  className="flex justify-between items-center py-3"
+                  style={{ borderBottom: i < arr.length - 1 ? '1px solid var(--border-tertiary)' : 'none' }}
                 >
-                  <span style={{ color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
-                    {cap.garment_type} (MOQ {cap.moq} pcs)
-                  </span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
-                    ₹{cap.price_min}–{cap.price_max} / pc
+                  <div>
+                    <span className="text-[14px] capitalize" style={{ color: 'var(--text-primary)' }}>{cap.garment_type}</span>
+                    <span className="text-[12px] ml-2" style={{ color: 'var(--text-tertiary)' }}>MOQ {cap.moq} pcs</span>
+                  </div>
+                  <span className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    ₹{cap.price_min}–{cap.price_max}
+                    <span className="text-[12px] font-normal ml-1" style={{ color: 'var(--text-tertiary)' }}>/pc</span>
                   </span>
                 </div>
               ))}
             </div>
           </div>
         )}
+      </div>
 
-        {/* CTA */}
-        <ProfileClient
-          manufacturerId={mfr.id}
-          manufacturerName={mfr.name}
-          openEnquiry={!!openEnquiry}
-        />
+      {/* Sticky CTA */}
+      <div
+        className="fixed bottom-0 left-0 right-0 p-4 flex gap-2"
+        style={{
+          background: 'rgba(255,255,255,0.95)',
+          backdropFilter: 'blur(12px)',
+          borderTop: '1px solid var(--border-tertiary)',
+        }}
+      >
+        <div className="max-w-2xl mx-auto w-full">
+          <ProfileClient
+            manufacturerId={mfr.id}
+            manufacturerName={mfr.name}
+            openEnquiry={!!openEnquiry}
+          />
+        </div>
       </div>
     </div>
   )

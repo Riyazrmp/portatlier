@@ -12,6 +12,7 @@ export const MOCK_MANUFACTURERS: Manufacturer[] = [
     certifications: ['OEKO-TEX'],
     photos: [],
     created_at: '2024-01-01',
+    video_url: 'https://youtube.com/shorts/5SF-V59PE2E?si=zPBpxGCALPyvr9zO',
     capabilities: [
       { id: 'cap-001a', manufacturer_id: 'mfr-001', garment_type: 'hoodie', fabric_types: ['cotton', 'fleece', 'french terry'], gsm_min: 280, gsm_max: 380, finishes: ['enzyme wash', 'acid wash', 'pigment dyed'], embellishments: ['embroidery', 'screen print'], moq: 200, lead_time_min_weeks: 3, lead_time_max_weeks: 4, price_min: 380, price_max: 520, price_currency: 'INR' },
       { id: 'cap-001b', manufacturer_id: 'mfr-001', garment_type: 't-shirt', fabric_types: ['cotton', 'single jersey', 'pique'], gsm_min: 160, gsm_max: 240, finishes: ['enzyme wash'], embellishments: ['screen print', 'dtg'], moq: 100, lead_time_min_weeks: 2, lead_time_max_weeks: 3, price_min: 180, price_max: 280, price_currency: 'INR' },

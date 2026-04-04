@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 const CERTIFICATIONS = ['GOTS', 'OEKO-TEX', 'SEDEX']
@@ -18,68 +19,74 @@ const SPECIALISATIONS = [
 export default function Sidebar() {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const [open, setOpen] = useState(false)
 
-  const currentArea = searchParams.get('area')?.split(',') ?? []
+  const currentArea = searchParams.get('area')?.split(',').filter(Boolean) ?? []
   const currentCerts = searchParams.get('certifications')?.split(',').filter(Boolean) ?? []
+  const activeCount = currentArea.length + currentCerts.length + (searchParams.get('specialisation') ? 1 : 0)
 
   function toggle(paramKey: string, value: string, current: string[]) {
     const params = new URLSearchParams(searchParams.toString())
-    const updated = current.includes(value)
-      ? current.filter((v) => v !== value)
-      : [...current, value]
+    const updated = current.includes(value) ? current.filter(v => v !== value) : [...current, value]
     if (updated.length) params.set(paramKey, updated.join(','))
     else params.delete(paramKey)
     router.push('/results?' + params.toString())
   }
 
-  const labelStyle = { fontSize: '12px', color: 'var(--text-secondary)' }
-  const groupLabelStyle = { fontSize: '12px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '6px' }
+  function clearAll() {
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete('area')
+    params.delete('certifications')
+    params.delete('specialisation')
+    router.push('/results?' + params.toString())
+  }
 
-  return (
-    <div style={{ padding: '16px', borderRight: '0.5px solid var(--border-tertiary)', background: 'var(--bg-primary)' }}>
-      <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--text-tertiary)', marginBottom: '10px' }}>
-        Refine
-      </div>
-
-      <div style={{ marginBottom: '16px' }}>
-        <div style={groupLabelStyle}>Certifications</div>
-        {CERTIFICATIONS.map((cert) => (
-          <div key={cert} className="flex items-center gap-[6px] mb-1">
+  const filterContent = (
+    <div className="flex flex-col gap-5">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-wider mb-2.5" style={{ color: 'var(--text-tertiary)' }}>
+          Certifications
+        </p>
+        {CERTIFICATIONS.map(cert => (
+          <label key={cert} className="flex items-center gap-2.5 mb-2 cursor-pointer group">
             <input
               type="checkbox"
-              id={cert}
               checked={currentCerts.includes(cert)}
               onChange={() => toggle('certifications', cert, currentCerts)}
+              className="w-4 h-4 rounded"
               style={{ accentColor: '#B5631A' }}
             />
-            <label htmlFor={cert} style={labelStyle}>{cert}</label>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ marginBottom: '16px' }}>
-        <div style={groupLabelStyle}>Location</div>
-        {LOCATIONS.map((loc) => (
-          <div key={loc.value} className="flex items-center gap-[6px] mb-1">
-            <input
-              type="checkbox"
-              id={loc.value}
-              checked={currentArea.includes(loc.value)}
-              onChange={() => toggle('area', loc.value, currentArea)}
-              style={{ accentColor: '#B5631A' }}
-            />
-            <label htmlFor={loc.value} style={labelStyle}>{loc.label}</label>
-          </div>
+            <span className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>{cert}</span>
+          </label>
         ))}
       </div>
 
       <div>
-        <div style={groupLabelStyle}>Specialisation</div>
-        {SPECIALISATIONS.map((spec) => (
-          <div key={spec.value} className="flex items-center gap-[6px] mb-1">
+        <p className="text-[11px] font-semibold uppercase tracking-wider mb-2.5" style={{ color: 'var(--text-tertiary)' }}>
+          Location
+        </p>
+        {LOCATIONS.map(loc => (
+          <label key={loc.value} className="flex items-center gap-2.5 mb-2 cursor-pointer">
             <input
               type="checkbox"
-              id={spec.value}
+              checked={currentArea.includes(loc.value)}
+              onChange={() => toggle('area', loc.value, currentArea)}
+              className="w-4 h-4 rounded"
+              style={{ accentColor: '#B5631A' }}
+            />
+            <span className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>{loc.label}</span>
+          </label>
+        ))}
+      </div>
+
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-wider mb-2.5" style={{ color: 'var(--text-tertiary)' }}>
+          Specialisation
+        </p>
+        {SPECIALISATIONS.map(spec => (
+          <label key={spec.value} className="flex items-center gap-2.5 mb-2 cursor-pointer">
+            <input
+              type="checkbox"
               checked={searchParams.get('specialisation') === spec.value}
               onChange={() => {
                 const params = new URLSearchParams(searchParams.toString())
@@ -87,12 +94,72 @@ export default function Sidebar() {
                 else params.set('specialisation', spec.value)
                 router.push('/results?' + params.toString())
               }}
+              className="w-4 h-4 rounded"
               style={{ accentColor: '#B5631A' }}
             />
-            <label htmlFor={spec.value} style={labelStyle}>{spec.label}</label>
-          </div>
+            <span className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>{spec.label}</span>
+          </label>
         ))}
       </div>
+
+      {activeCount > 0 && (
+        <button
+          onClick={clearAll}
+          className="text-[12px] text-left underline"
+          style={{ color: '#B5631A', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+        >
+          Clear all filters
+        </button>
+      )}
     </div>
+  )
+
+  return (
+    <>
+      {/* Mobile toggle */}
+      <div className="md:hidden px-3 py-2" style={{ borderBottom: '1px solid var(--border-tertiary)', background: 'var(--bg-primary)' }}>
+        <button
+          onClick={() => setOpen(o => !o)}
+          className="flex items-center gap-2 text-[13px] font-medium px-3 py-1.5 rounded-lg"
+          style={{
+            background: activeCount > 0 ? '#FEF3E6' : 'var(--bg-secondary)',
+            color: activeCount > 0 ? '#B5631A' : 'var(--text-secondary)',
+            border: activeCount > 0 ? '1px solid #F0C080' : '1px solid var(--border-secondary)',
+          }}
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="12" y1="18" x2="20" y2="18"/>
+          </svg>
+          Filters {activeCount > 0 && `(${activeCount})`}
+          <svg
+            width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+            style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
+          >
+            <polyline points="6,9 12,15 18,9"/>
+          </svg>
+        </button>
+
+        {open && (
+          <div className="pt-4 pb-2 px-1">
+            {filterContent}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop sidebar */}
+      <div
+        className="hidden md:block p-4 sticky top-14"
+        style={{
+          background: 'var(--bg-primary)',
+          borderRight: '1px solid var(--border-tertiary)',
+          minHeight: 'calc(100vh - 56px)',
+        }}
+      >
+        <p className="text-[12px] font-semibold uppercase tracking-wider mb-4" style={{ color: 'var(--text-tertiary)' }}>
+          Refine
+        </p>
+        {filterContent}
+      </div>
+    </>
   )
 }

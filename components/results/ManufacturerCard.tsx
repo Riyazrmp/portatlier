@@ -27,91 +27,117 @@ function getPrice(mfr: Manufacturer): string {
 
 function getGarmentTags(mfr: Manufacturer): string[] {
   if (!mfr.capabilities?.length) return []
-  const tags: string[] = []
-  for (const cap of mfr.capabilities) {
-    tags.push(cap.garment_type)
-    cap.fabric_types.slice(0, 1).forEach(f => tags.push(f))
-    cap.finishes.slice(0, 1).forEach(f => tags.push(f))
-  }
-  return [...new Set(tags)].slice(0, 5)
+  const types = mfr.capabilities.map(c => c.garment_type)
+  return [...new Set(types)].slice(0, 4)
 }
 
 export default function ManufacturerCard({ mfr }: { mfr: Manufacturer }) {
   const tags = getGarmentTags(mfr)
+  const yearsInBusiness = mfr.established_year ? new Date().getFullYear() - mfr.established_year : null
 
   return (
     <div
+      className="rounded-2xl p-4 sm:p-5 transition-all duration-150 hover:shadow-md cursor-pointer"
       style={{
         background: 'var(--bg-primary)',
-        border: '0.5px solid var(--border-tertiary)',
-        borderRadius: '12px',
-        padding: '14px',
-        cursor: 'pointer',
-        transition: 'border-color 0.15s',
+        border: '1px solid var(--border-tertiary)',
+        boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
       }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--border-primary)')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--border-tertiary)')}
     >
-      <div className="flex items-start justify-between mb-2">
-        <div>
-          <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-primary)' }}>{mfr.name}</div>
-          <div style={{ fontSize: '11px', color: 'var(--text-tertiary)', marginTop: '1px' }}>{mfr.location}</div>
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-[15px] font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
+              {mfr.name}
+            </h3>
+            {mfr.verified && (
+              <span
+                className="text-[10px] font-medium rounded-full px-2 py-0.5 flex-shrink-0"
+                style={{ background: '#EAF3DE', color: '#3B6D11' }}
+              >
+                ✓ Verified
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 mt-0.5">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--text-tertiary)', flexShrink: 0 }}>
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
+              {mfr.location}{yearsInBusiness ? ` · Est. ${mfr.established_year}` : ''}
+            </span>
+          </div>
         </div>
-        {mfr.verified && (
-          <span style={{ fontSize: '10px', background: '#EAF3DE', color: '#3B6D11', borderRadius: '20px', padding: '3px 8px', whiteSpace: 'nowrap' }}>
-            Verified
-          </span>
-        )}
       </div>
 
+      {/* Garment type tags */}
       {tags.length > 0 && (
-        <div className="flex gap-[5px] flex-wrap mb-[10px]">
+        <div className="flex gap-1.5 flex-wrap mb-3">
           {tags.map(tag => (
             <span
               key={tag}
-              style={{ fontSize: '11px', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', borderRadius: '20px', padding: '2px 8px', textTransform: 'capitalize' }}
+              className="text-[11px] rounded-full px-2.5 py-0.5 capitalize"
+              style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-tertiary)' }}
             >
               {tag}
+            </span>
+          ))}
+          {mfr.certifications.length > 0 && mfr.certifications.map(cert => (
+            <span
+              key={cert}
+              className="text-[10px] rounded-full px-2 py-0.5"
+              style={{ background: '#EAF3DE', color: '#3B6D11', border: '1px solid #C8E6A8' }}
+            >
+              {cert}
             </span>
           ))}
         </div>
       )}
 
-      <div className="flex gap-4">
-        <div>
-          <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>{getMoq(mfr)}</div>
-          <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>Min. order</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>{getLeadTime(mfr)}</div>
-          <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>Lead time</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>{getPrice(mfr)}</div>
-          <div style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>Per piece</div>
-        </div>
+      {/* Stats row */}
+      <div
+        className="grid grid-cols-3 gap-2 mb-3 rounded-xl p-3"
+        style={{ background: 'var(--bg-secondary)' }}
+      >
+        {[
+          { label: 'Min. order', value: getMoq(mfr) },
+          { label: 'Lead time', value: getLeadTime(mfr) },
+          { label: 'Per piece', value: getPrice(mfr) },
+        ].map(stat => (
+          <div key={stat.label} className="text-center">
+            <div className="text-[13px] sm:text-[14px] font-semibold" style={{ color: 'var(--text-primary)', letterSpacing: '-0.3px' }}>
+              {stat.value}
+            </div>
+            <div className="text-[10px] sm:text-[11px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
+              {stat.label}
+            </div>
+          </div>
+        ))}
       </div>
 
-      <div className="flex gap-[6px] mt-[10px] pt-[10px]" style={{ borderTop: '0.5px solid var(--border-tertiary)' }}>
+      {/* Actions */}
+      <div className="flex gap-2">
         <Link
           href={`/manufacturers/${mfr.id}`}
-          style={{ fontSize: '11px', border: '0.5px solid var(--border-secondary)', background: 'transparent', padding: '5px 10px', borderRadius: '6px', cursor: 'pointer', color: 'var(--text-secondary)', textDecoration: 'none' }}
+          className="flex-1 text-center text-[13px] font-medium py-2 rounded-xl transition-colors"
+          style={{
+            border: '1px solid var(--border-secondary)',
+            color: 'var(--text-secondary)',
+            textDecoration: 'none',
+            background: 'transparent',
+          }}
         >
           View profile
         </Link>
-        <EnquiryButton manufacturerId={mfr.id} manufacturerName={mfr.name} />
+        <Link
+          href={`/manufacturers/${mfr.id}?enquire=1`}
+          className="flex-1 text-center text-[13px] font-medium py-2 rounded-xl text-white transition-opacity hover:opacity-90"
+          style={{ background: '#B5631A', textDecoration: 'none' }}
+        >
+          Send enquiry
+        </Link>
       </div>
     </div>
-  )
-}
-
-function EnquiryButton({ manufacturerId, manufacturerName }: { manufacturerId: string; manufacturerName: string }) {
-  return (
-    <Link
-      href={`/manufacturers/${manufacturerId}?enquire=1`}
-      style={{ fontSize: '11px', background: '#B5631A', color: '#fff', border: 'none', padding: '5px 10px', borderRadius: '6px', cursor: 'pointer', textDecoration: 'none' }}
-    >
-      Send enquiry
-    </Link>
   )
 }

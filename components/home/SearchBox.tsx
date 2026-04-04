@@ -14,54 +14,38 @@ export default function SearchBox() {
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-      handleSearch()
-    }
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSearch()
   }
 
   return (
     <div
+      className="rounded-2xl overflow-hidden mb-4"
       style={{
         background: 'var(--bg-primary)',
-        border: '0.5px solid var(--border-secondary)',
-        borderRadius: '12px',
-        padding: '14px 16px',
-        marginBottom: '12px',
+        border: '1px solid var(--border-secondary)',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)',
       }}
     >
       <textarea
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={e => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}
         rows={3}
-        placeholder="e.g. I want to make 300 pieces of oversized cotton hoodies, washed finish, need delivery in 5 weeks, mid-range budget..."
-        style={{
-          width: '100%',
-          background: 'transparent',
-          border: 'none',
-          outline: 'none',
-          fontFamily: 'inherit',
-          fontSize: '14px',
-          color: 'var(--text-primary)',
-          resize: 'none',
-          lineHeight: '1.5',
-        }}
+        placeholder="e.g. 300 oversized cotton hoodies, washed finish, 5 week delivery, mid-range budget..."
+        className="w-full px-4 pt-4 pb-2 resize-none outline-none bg-transparent text-[14px] leading-relaxed placeholder:text-[var(--text-tertiary)]"
+        style={{ color: 'var(--text-primary)', fontFamily: 'inherit' }}
       />
-      <div className="flex items-center justify-between mt-[10px]">
-        <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>
-          Press ⌘+Enter or click Search
+      <div
+        className="flex items-center justify-between px-4 py-3"
+        style={{ borderTop: '1px solid var(--border-tertiary)' }}
+      >
+        <span className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
+          ⌘ + Enter to search
         </span>
         <button
           onClick={handleSearch}
-          style={{
-            background: '#B5631A',
-            color: '#fff',
-            border: 'none',
-            padding: '8px 18px',
-            borderRadius: '8px',
-            fontSize: '13px',
-            cursor: 'pointer',
-          }}
+          className="text-[13px] font-medium text-white px-5 py-2 rounded-xl transition-opacity hover:opacity-90 active:scale-[0.98]"
+          style={{ background: '#B5631A' }}
         >
           Search →
         </button>
